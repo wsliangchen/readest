@@ -13,6 +13,20 @@ import { MigrationEntry, SchemaType } from '../migrate';
  *   2. Add a new key here with its migration array.
  */
 const migrations: Record<SchemaType, MigrationEntry[]> = {
+  ink: [
+    {
+      name: '2026082201_pdf_ink_pages',
+      sql: `
+        CREATE TABLE IF NOT EXISTS ink_pages (
+          book_hash TEXT NOT NULL,
+          page INTEGER NOT NULL,
+          strokes TEXT NOT NULL,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY (book_hash, page)
+        );
+      `,
+    },
+  ],
   opds: [
     {
       name: '2026052701_opds_source_mappings',

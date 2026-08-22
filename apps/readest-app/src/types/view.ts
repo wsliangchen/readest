@@ -23,6 +23,7 @@ export interface Renderer extends HTMLElement {
   end: number;
   page: number; // section page index (0-based)
   pages: number; // section page count
+  index?: number; // fixed-layout section index (0-based)
   atStart: boolean;
   atEnd: boolean;
   containerPosition: number;

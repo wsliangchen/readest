@@ -87,6 +87,7 @@ import { getScrollGapAttr } from '@/utils/webtoon';
 import { useMiddleClickAutoscroll } from '../hooks/useMiddleClickAutoscroll';
 import { useAutoScroll } from '../hooks/useAutoScroll';
 import { useAutoScrollSpeedGesture } from '../hooks/useAutoScrollSpeedGesture';
+import { usePdfInk } from '../hooks/usePdfInk';
 import { ParagraphControl } from './paragraph';
 import AutoscrollIndicator from './AutoscrollIndicator';
 import AutoScrollControl from './AutoScrollControl';
@@ -95,6 +96,7 @@ import Spinner from '@/components/Spinner';
 import KOSyncConflictResolver from './KOSyncResolver';
 import ImageViewer from './ImageViewer';
 import TableViewer from './TableViewer';
+import PdfInkToolbar from './PdfInkToolbar';
 import { getTTSMiniPlayerClearance } from '../utils/ttsMiniPlayerPosition';
 
 declare global {
@@ -148,6 +150,17 @@ const FoliateViewer: React.FC<{
   const librarySearchHighlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scrollMargins, setScrollMargins] = useState({ top: 0, bottom: 0 });
   const docLoaded = useRef(false);
+  const isPdf = bookData?.book?.format === 'PDF';
+  const ink = usePdfInk({
+    appService,
+    bookKey,
+    bookHash: bookData?.book?.hash ?? bookKey.split(BOOK_IDS_SEPARATOR)[0]!,
+    viewRef,
+  });
+  const attachInkPageRef = useRef(ink.attachPage);
+  attachInkPageRef.current = ink.attachPage;
+  const setInkCurrentPageRef = useRef(ink.setCurrentPage);
+  setInkCurrentPageRef.current = ink.setCurrentPage;
 
   const autoScroll = useAutoScroll(bookKey, viewRef);
   const { registerSpeedListeners, overlayVisible: speedOverlayVisible } =
@@ -379,6 +392,10 @@ const FoliateViewer: React.FC<{
         }
       }
 
+      if (bookData.book?.format === 'PDF' && Number.isInteger(detail.index)) {
+        attachInkPageRef.current(detail.doc, detail.index);
+      }
+
       applyImageStyle(detail.doc);
       applyScrollableStyle(detail.doc);
       applyTableTouchScroll(detail.doc);
@@ -544,6 +561,9 @@ const FoliateViewer: React.FC<{
 
   const docRelocateHandler = (event: Event) => {
     const detail = (event as CustomEvent).detail;
+    if (isPdf && Number.isInteger(detail.index)) {
+      setInkCurrentPageRef.current(detail.index);
+    }
     if (detail.reason !== 'scroll' && detail.reason !== 'page') return;
 
     // First user-initiated navigation after a deep-link landing — promote
@@ -1073,6 +1093,23 @@ const FoliateViewer: React.FC<{
         {...mouseHandlers}
         {...touchHandlers}
       />
+      {isPdf && (
+        <PdfInkToolbar
+          enabled={ink.enabled}
+          tool={ink.tool}
+          color={ink.color}
+          width={ink.width}
+          canUndo={ink.canUndo}
+          canRedo={ink.canRedo}
+          onEnabledChange={ink.setEnabled}
+          onToolChange={ink.setTool}
+          onColorChange={ink.setColor}
+          onWidthChange={ink.setWidth}
+          onUndo={ink.undo}
+          onRedo={ink.redo}
+          onClearPage={ink.clearPage}
+        />
+      )}
       {autoscrollAnchor && <AutoscrollIndicator anchor={autoscrollAnchor} />}
       {autoScroll.active && (
         <AutoScrollControl

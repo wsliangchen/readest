@@ -32,6 +32,7 @@ import SettingsToggler from './SettingsToggler';
 import TranslationToggler from './TranslationToggler';
 import ViewMenu from './ViewMenu';
 import SyncInfoDialog from './SyncInfoDialog';
+import PdfInkToggler from './PdfInkToggler';
 
 interface HeaderBarProps {
   bookKey: string;
@@ -283,6 +284,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
               />
             </Dropdown>
           )}
+          <PdfInkToggler bookKey={bookKey} />
         </div>
 
         <div
